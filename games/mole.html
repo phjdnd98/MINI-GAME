@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>두더지잡기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --hole: #e5e8ef;
+      --hole-rim: #c7cedb;
+      --mole-body: #8b5a2b;
+      --mole-dark: #5c3a1a;
+      --mole-cheek: #f59e0b;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-desc {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .mode-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mode-sub {
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 진행 바 & 지표 */
+    .play-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .play-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    /* 보드 중앙 배치 */
+    .board-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 4px 0 8px;
+    }
+
+    .hole-grid {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hole-circle {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: var(--hole);
+      border: 2px solid var(--hole-rim);
+      box-shadow: inset 0 5px 10px rgba(17, 19, 24, 0.14);
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mole-wrap {
+      width: 68%;
+      height: 74%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transform: translateY(105%);
+      opacity: 0;
+      transition: transform 0.11s ease-out, opacity 0.08s ease;
+      pointer-events: none;
+    }
+
+    .hole-circle.active .mole-wrap {
+      transform: translateY(6%);
+      opacity: 1;
+    }
+
+    .mole-ears {
+      width: 84%;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: -10px;
+      z-index: 1;
+    }
+
+    .mole-ear {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--mole-dark);
+    }
+
+    .mole-head {
+      width: 100%;
+      height: 82%;
+      border-radius: 48% 48% 36% 36%;
+      background: var(--mole-body);
+      border: 2px solid var(--mole-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .mole-eyes {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mole-eye {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #111318;
+    }
+
+    .mole-snout {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mole-cheek {
+      width: 7px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--mole-cheek);
+      opacity: 0.75;
+    }
+
+    .mole-nose {
+      width: 8px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2b1a0c;
+    }
+
+    .hole-circle.hit {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .hole-circle.hit .mole-wrap {
+      transform: translateY(16%);
+      opacity: 1;
+    }
+
+    .hit-tag {
+      position: absolute;
+      top: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ok);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--ok);
+      z-index: 3;
+    }
+
+    .result-banner {
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .action-row {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main id="moleApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const HOLE_COUNT = 9;
+    const TIME_LIMIT_MS = 15000;
+    const TARGET_CATCH = 15;
+
+    const MODES = [
+      {
+        id: "time15",
+        title: "15초 안에 많이 잡기",
+        desc: "제한 시간 15초 동안 동그라미 구멍에서 나오는 두더지를 최대한 많이 잡습니다."
+      },
+      {
+        id: "catch15",
+        title: "15마리 빨리 잡기",
+        desc: "두더지 15마리를 가장 빠르게 잡는 기록을 측정합니다."
+      }
+    ];
+
+    /**
+     * 두더지잡기 독립 모듈
+     * - 허브 결합 시 mountWhackAMoleGame(rootEl, { onFinish }) 형태로 연결 가능
+     */
+    function mountWhackAMoleGame(rootEl, hooks = {}) {
+      let clockId = null;
+      let spawnId = null;
+      const holeHideTimers = new Map();
+      const hitFlashTimers = new Map();
+
+      let screen = "setup";      // "setup" | "play"
+      let mode = "time15";       // "time15" | "catch15"
+
+      let activeHole = null;
+      let hitHole = null;
+      let caught = 0;
+      let startTime = 0;
+      let elapsedMs = 0;
+      let finished = false;
+
+      const clearAllTimers = () => {
+        if (clockId !== null) {
+          window.clearInterval(clockId);
+          clockId = null;
+        }
+        if (spawnId !== null) {
+          window.clearTimeout(spawnId);
+          spawnId = null;
+        }
+        holeHideTimers.forEach((tid) => window.clearTimeout(tid));
+        holeHideTimers.clear();
+        hitFlashTimers.forEach((tid) => window.clearTimeout(tid));
+        hitFlashTimers.clear();
+      };
+
+      const getModeTitle = (id) => {
+        const m = MODES.find((item) => item.id === id);
+        return m ? m.title : "";
+      };
+
+      const finishGame = () => {
+        if (finished) return;
+        finished = true;
+        activeHole = null;
+        elapsedMs = Math.max(0, Math.round(performance.now() - startTime));
+        clearAllTimers();
+        render();
+
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({
+            mode,
+            caught,
+            elapsedSec: Number((elapsedMs / 1000).toFixed(2))
+          });
+        }
+      };
+
+      const hideHoleIfCurrent = (holeIdx) => {
+        if (activeHole === holeIdx && !finished) {
+          activeHole = null;
+          renderBoardOnly();
+        }
+      };
+
+      const scheduleNextMole = () => {
+        if (finished || screen !== "play") return;
+        const minGap = mode === "catch15" ? 240 : 280;
+        const maxGap = mode === "catch15" ? 460 : 540;
+        const gapMs = minGap + Math.floor(Math.random() * (maxGap - minGap));
+
+        spawnId = window.setTimeout(() => {
+          spawnId = null;
+          if (finished || screen !== "play") return;
+
+          const candidates = [];
+          for (let i = 0; i < HOLE_COUNT; i++) {
+            if (i !== activeHole) candidates.push(i);
+          }
+          const picked = candidates[Math.floor(Math.random() * candidates.length)];
+          activeHole = picked;
+          renderBoardOnly();
+
+          if (holeHideTimers.has(picked)) {
+            window.clearTimeout(holeHideTimers.get(picked));
+          }
+          const stayMs = mode === "catch15" ? 780 : 860;
+          const tid = window.setTimeout(() => {
+            holeHideTimers.delete(picked);
+            hideHoleIfCurrent(picked);
+          }, stayMs);
+          holeHideTimers.set(picked, tid);
+
+          scheduleNextMole();
+        }, gapMs);
+      };
+
+      const startGame = () => {
+        clearAllTimers();
+        activeHole = null;
+        hitHole = null;
+        caught = 0;
+        elapsedMs = 0;
+        finished = false;
+        startTime = performance.now();
+        screen = "play";
+
+        render();
+
+        clockId = window.setInterval(() => {
+          if (finished) return;
+          elapsedMs = performance.now() - startTime;
+          if (mode === "time15" && elapsedMs >= TIME_LIMIT_MS) {
+            elapsedMs = TIME_LIMIT_MS;
+            finishGame();
+          } else {
+            updateHudOnly();
+          }
+        }, 80);
+
+        scheduleNextMole();
+      };
+
+      const backToSetup = () => {
+        clearAllTimers();
+        screen = "setup";
+        finished = false;
+        activeHole = null;
+        hitHole = null;
+        render();
+      };
+
+      const getHudState = () => {
+        if (mode === "time15") {
+          const remainSec = Math.max(0, (TIME_LIMIT_MS - elapsedMs) / 1000);
+          const pct = Math.max(0, Math.min(100, (remainSec / (TIME_LIMIT_MS / 1000)) * 100));
+          return {
+            leftLabel: "남은 시간",
+            leftVal: `${remainSec.toFixed(1)}s`,
+            midLabel: "잡은 수",
+            midVal: `${caught}마리`,
+            rightLabel: "점수",
+            rightVal: `${caught * 100}`,
+            pct
+          };
+        }
+
+        const secVal = elapsedMs / 1000;
+        const pct = Math.max(0, Math.min(100, (caught / TARGET_CATCH) * 100));
+        return {
+          leftLabel: "진행",
+          leftVal: `${caught}/${TARGET_CATCH}`,
+          midLabel: "경과 시간",
+          midVal: `${secVal.toFixed(1)}s`,
+          rightLabel: "남은 마리",
+          rightVal: `${Math.max(0, TARGET_CATCH - caught)}마리`,
+          pct
+        };
+      };
+
+      const updateHudOnly = () => {
+        const hud = getHudState();
+        const lVal = rootEl.querySelector("#hudLeftVal");
+        const mVal = rootEl.querySelector("#hudMidVal");
+        const rVal = rootEl.querySelector("#hudRightVal");
+        const bar = rootEl.querySelector("#hudProgressFill");
+        if (lVal) lVal.textContent = hud.leftVal;
+        if (mVal) mVal.textContent = hud.midVal;
+        if (rVal) rVal.textContent = hud.rightVal;
+        if (bar) bar.style.width = `${hud.pct}%`;
+      };
+
+      const renderBoardOnly = () => {
+        const gridEl = rootEl.querySelector("#moleHoleGrid");
+        if (!gridEl) return;
+
+        for (let i = 0; i < HOLE_COUNT; i++) {
+          const btn = gridEl.querySelector(`[data-hole="${i}"]`);
+          if (!btn) continue;
+          const isActive = activeHole === i && !finished;
+          const isHit = hitHole === i;
+          btn.classList.toggle("active", isActive);
+          btn.classList.toggle("hit", isHit);
+          const tagEl = btn.querySelector(".hit-tag");
+          if (tagEl) {
+            tagEl.style.display = isHit ? "inline-block" : "none";
+          }
+        }
+      };
+
+      const handleWhack = (idx) => {
+        if (finished || screen !== "play") return;
+        if (activeHole !== idx) return;
+
+        activeHole = null;
+        if (holeHideTimers.has(idx)) {
+          window.clearTimeout(holeHideTimers.get(idx));
+          holeHideTimers.delete(idx);
+        }
+
+        caught += 1;
+        hitHole = idx;
+
+        if (hitFlashTimers.has(idx)) {
+          window.clearTimeout(hitFlashTimers.get(idx));
+        }
+        const fTimer = window.setTimeout(() => {
+          hitFlashTimers.delete(idx);
+          if (hitHole === idx) {
+            hitHole = null;
+            renderBoardOnly();
+          }
+        }, 160);
+        hitFlashTimers.set(idx, fTimer);
+
+        updateHudOnly();
+        renderBoardOnly();
+
+        if (mode === "catch15" && caught >= TARGET_CATCH) {
+          finishGame();
+        }
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <div class="top-desc">동그라미 구멍에서 올라오는 두더지를 빠르게 터치해 잡으세요.</div>
+
+          <section class="panel">
+            <h1 class="panel-title">모드 선택</h1>
+            <div class="mode-list">
+              ${MODES.map((m) => `
+                <button
+                  type="button"
+                  class="mode-btn ${mode === m.id ? "active" : ""}"
+                  data-mode="${m.id}"
+                >
+                  <span class="mode-name">${m.title}</span>
+                  <span class="mode-sub">${m.desc}</span>
+                </button>
+              `).join("")}
+            </div>
+          </section>
+
+          <button type="button" id="btnStartMole" class="start-btn">시작 (${getModeTitle(mode)})</button>
+        `;
+
+        rootEl.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            mode = btn.dataset.mode;
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartMole").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const hud = getHudState();
+        const finalSec = (elapsedMs / 1000).toFixed(2);
+        const resultText = mode === "time15"
+          ? `15초 종료! ${caught}마리 잡음 (${caught * 100}점)`
+          : `15마리 완료! 기록 ${finalSec}초`;
+
+        rootEl.innerHTML = `
+          <div class="top-desc">동그라미 구멍에서 올라오는 두더지를 빠르게 터치해 잡으세요.</div>
+
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <div class="stat-k">${hud.leftLabel}</div>
+                <div id="hudLeftVal" class="stat-v">${hud.leftVal}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">${hud.midLabel}</div>
+                <div id="hudMidVal" class="stat-v">${hud.midVal}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">${hud.rightLabel}</div>
+                <div id="hudRightVal" class="stat-v">${hud.rightVal}</div>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="hudProgressFill" class="progress-fill" style="width:${hud.pct}%;"></div>
+            </div>
+          </section>
+
+          <section class="board-stage">
+            <div id="moleHoleGrid" class="hole-grid">
+              ${Array.from({ length: HOLE_COUNT }, (_, i) => `
+                <button
+                  type="button"
+                  class="hole-circle"
+                  data-hole="${i}"
+                  aria-label="${i + 1}번 동그라미 구멍"
+                  ${finished ? "disabled" : ""}
+                >
+                  <span class="hit-tag" style="display:none;">+1</span>
+                  <span class="mole-wrap" aria-hidden="true">
+                    <span class="mole-ears">
+                      <span class="mole-ear"></span>
+                      <span class="mole-ear"></span>
+                    </span>
+                    <span class="mole-head">
+                      <span class="mole-eyes">
+                        <span class="mole-eye"></span>
+                        <span class="mole-eye"></span>
+                      </span>
+                      <span class="mole-snout">
+                        <span class="mole-cheek"></span>
+                        <span class="mole-nose"></span>
+                        <span class="mole-cheek"></span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              `).join("")}
+            </div>
+
+            ${finished ? `
+              <div class="result-banner">${resultText}</div>
+            ` : ""}
+
+            <div class="action-row">
+              <button type="button" id="btnPrevMole" class="action-btn">이전</button>
+              <button type="button" id="btnRestartMole" class="action-btn">다시시작</button>
+            </div>
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-hole]").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleWhack(Number(btn.dataset.hole));
+          });
+        });
+
+        rootEl.querySelector("#btnPrevMole").addEventListener("click", backToSetup);
+        rootEl.querySelector("#btnRestartMole").addEventListener("click", startGame);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearAllTimers();
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("moleApp");
+    const instance = mountWhackAMoleGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

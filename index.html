@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>미니게임 허브</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.1);
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #202530;
+      --text: #f3f5f8;
+      --text-secondary: #c8cfd9;
+      --text-muted: #8b94a5;
+      --border: #262b36;
+      --border-strong: #363d4d;
+      --accent: #f3f5f8;
+      --accent-text: #0f1115;
+      --danger: #f04438;
+      --danger-soft: rgba(240, 68, 56, 0.16);
+      --ok: #12b76a;
+      --ok-soft: rgba(18, 183, 106, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    button, textarea, input {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(82px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-header {
+      padding: 4px 2px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 1. 메인 탭 - 2열 게임 그리드 */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .game-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .game-card:active {
+      transform: scale(0.98);
+      background: var(--surface-2);
+    }
+
+    .game-card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .game-card-desc {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .game-card-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* 게임 플레이 스테이지 */
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .back-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .frame-box {
+      flex: 1;
+      min-height: 74dvh;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 74dvh;
+      border: 0;
+      display: block;
+    }
+
+    /* 2. 기록 탭 */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .record-trigger {
+      width: 100%;
+      padding: 13px 14px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .record-trigger:active {
+      background: var(--surface-2);
+    }
+
+    .record-game-title {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .record-summary {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .record-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .record-detail {
+      padding: 0 14px 13px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-stats {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .detail-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .detail-k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .detail-v {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .history-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .history-row {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .history-time {
+      color: var(--text-muted);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .empty-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+    }
+
+    /* 3. 설정 탭 */
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .setting-desc {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .toggle-btn {
+      min-width: 72px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-btn.on {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .action-btn.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .backup-textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 11.5px;
+      line-height: 1.4;
+      resize: vertical;
+      outline: none;
+    }
+
+    .status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      color: var(--danger);
+    }
+
+    /* 하단 3탭 내비게이션 */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(6px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. 메인 탭 -->
+    <section id="tabMain">
+      <div id="hubListView">
+        <header class="top-header">
+          <div>
+            <h1 class="page-title">미니게임</h1>
+            <p class="page-sub">원하는 게임을 선택해 바로 시작하세요.</p>
+          </div>
+        </header>
+        <div id="gameGrid" class="game-grid"></div>
+      </div>
+
+      <div id="hubStageView" class="hidden">
+        <div class="stage-bar">
+          <button type="button" id="btnBackToMain" class="back-btn">메인으로</button>
+          <span id="stageGameTitle" class="stage-name"></span>
+        </div>
+        <div class="frame-box">
+          <iframe id="gameFrame" class="game-frame" title="선택된 게임 화면"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 기록 탭 -->
+    <section id="tabRecords" class="hidden">
+      <header class="top-header">
+        <div>
+          <h1 class="page-title">기록</h1>
+          <p class="page-sub">게임을 눌러 상세 기록을 확인하세요.</p>
+        </div>
+      </header>
+      <div id="recordList" class="record-list"></div>
+    </section>
+
+    <!-- 3. 설정 탭 -->
+    <section id="tabSettings" class="hidden">
+      <header class="top-header">
+        <div>
+          <h1 class="page-title">설정</h1>
+          <p class="page-sub">화면 테마와 데이터 백업·초기화를 관리합니다.</p>
+        </div>
+      </header>
+
+      <div class="settings-stack">
+        <section class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">다크모드</div>
+              <div class="setting-desc">어두운 환경에 맞춘 다크 테마를 적용합니다.</div>
+            </div>
+            <button type="button" id="btnToggleDark" class="toggle-btn">OFF</button>
+          </div>
+        </section>
+
+        <section class="setting-card">
+          <div>
+            <div class="setting-title">백업 및 복원</div>
+            <div class="setting-desc">JSON 데이터로 기록과 설정을 백업하거나 복원합니다.</div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btnExportBackup" class="action-btn primary">백업 생성</button>
+            <button type="button" id="btnCopyBackup" class="action-btn">백업 복사</button>
+          </div>
+
+          <textarea
+            id="backupArea"
+            class="backup-textarea"
+            placeholder="백업 데이터가 여기에 표시되거나, 복원할 백업 JSON을 붙여넣으세요."
+          ></textarea>
+
+          <div class="btn-row">
+            <button type="button" id="btnRestoreBackup" class="action-btn primary">텍스트로 복원</button>
+            <button type="button" id="btnPickBackupFile" class="action-btn">파일에서 복원</button>
+            <input type="file" id="backupFileInput" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <div id="backupStatus" class="status-msg"></div>
+        </section>
+
+        <section class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">초기화</div>
+              <div class="setting-desc">저장된 모든 게임 기록과 설정을 삭제합니다.</div>
+            </div>
+            <button type="button" id="btnResetAll" class="action-btn danger">초기화</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-tab="main">메인</button>
+      <button type="button" class="nav-tab" data-tab="records">기록</button>
+      <button type="button" class="nav-tab" data-tab="settings">설정</button>
+    </div>
+  </nav>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const STORAGE_KEY = "minigame_hub_state_v1";
+
+    const GAMES = [
+      { id: "reaction", name: "반응속도 테스트", desc: "신호에 맞춰 빠르게 터치", src: "./games/reaction.html" },
+      { id: "oneTo15", name: "1부터 15까지", desc: "숫자 1~15 순서대로 터치", src: "./games/one-to-fifteen.html" },
+      { id: "stroop", name: "스트룹 컬러 테스트", desc: "글자의 색깔 빠르게 구분", src: "./games/stroop.html" },
+      { id: "mole", name: "두더지 잡기", desc: "제한 시간 내 빠른 터치", src: "./games/mole.html" },
+      { id: "simon", name: "사이먼게임", desc: "빛나는 순서 기억하기", src: "./games/simon.html" },
+      { id: "cardMatch", name: "카드 짝맞추기", desc: "같은 카드 짝 찾기", src: "./games/card-match.html" },
+      { id: "lightsOut", name: "라이트아웃", desc: "상하좌우 반전으로 소등", src: "./games/lights-out.html" },
+      { id: "baseball", name: "숫자야구", desc: "스트라이크·볼 추리", src: "./games/bulls-and-cows.html" },
+      { id: "yahtzee", name: "야찌", desc: "주사위 5개로 조합 완성", src: "./games/yahtzee.html" },
+      { id: "roulette", name: "룰렛", desc: "항목 설정 후 회전 추첨", src: "./games/roulette.html" },
+      { id: "ladder", name: "사다리타기", desc: "출발·도착 설정 후 경로 확인", src: "./games/ladder-game.html" },
+      { id: "russianRoulette", name: "러시안 룰렛", desc: "실탄을 피한 생존 추첨", src: "./games/russian-roulette.html" }
+    ];
+
+    const createDefaultState = () => ({
+      darkMode: false,
+      records: {} // { [gameId]: { plays: number, bestText: string, lastText: string, logs: Array<{ at: string, summary: string, detail: string }> } }
+    });
+
+    let state = loadState();
+    let activeTab = "main";
+    let expandedRecordGameId = null;
+
+    const tabMain = document.getElementById("tabMain");
+    const tabRecords = document.getElementById("tabRecords");
+    const tabSettings = document.getElementById("tabSettings");
+    const hubListView = document.getElementById("hubListView");
+    const hubStageView = document.getElementById("hubStageView");
+    const gameGrid = document.getElementById("gameGrid");
+    const stageGameTitle = document.getElementById("stageGameTitle");
+    const gameFrame = document.getElementById("gameFrame");
+    const btnBackToMain = document.getElementById("btnBackToMain");
+
+    const recordList = document.getElementById("recordList");
+    const btnToggleDark = document.getElementById("btnToggleDark");
+    const btnExportBackup = document.getElementById("btnExportBackup");
+    const btnCopyBackup = document.getElementById("btnCopyBackup");
+    const backupArea = document.getElementById("backupArea");
+    const btnRestoreBackup = document.getElementById("btnRestoreBackup");
+    const btnPickBackupFile = document.getElementById("btnPickBackupFile");
+    const backupFileInput = document.getElementById("backupFileInput");
+    const backupStatus = document.getElementById("backupStatus");
+    const btnResetAll = document.getElementById("btnResetAll");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          darkMode: Boolean(parsed.darkMode),
+          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {}
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.darkMode ? "dark" : "light");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", state.darkMode ? "#0f1115" : "#ffffff");
+      }
+      btnToggleDark.textContent = state.darkMode ? "ON" : "OFF";
+      btnToggleDark.classList.toggle("on", state.darkMode);
+
+      if (gameFrame.contentWindow && gameFrame.src && gameFrame.src !== "about:blank") {
+        try {
+          gameFrame.contentWindow.postMessage({ type: "HUB_THEME", darkMode: state.darkMode }, "*");
+        } catch {}
+      }
+    }
+
+    function closeGameStage() {
+      gameFrame.src = "about:blank";
+      hubStageView.classList.add("hidden");
+      hubListView.classList.remove("hidden");
+    }
+
+    function openGameStage(game) {
+      hubListView.classList.add("hidden");
+      hubStageView.classList.remove("hidden");
+      stageGameTitle.textContent = game.name;
+      gameFrame.src = game.src;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      if (tabName !== "main") {
+        closeGameStage();
+      }
+
+      tabMain.classList.toggle("hidden", tabName !== "main");
+      tabRecords.classList.toggle("hidden", tabName !== "records");
+      tabSettings.classList.toggle("hidden", tabName !== "settings");
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "main") renderMainGrid();
+      if (tabName === "records") renderRecordsTab();
+    }
+
+    function formatResultPayload(payload) {
+      if (!payload || typeof payload !== "object") {
+        return { summary: "플레이 완료", detail: "세부 정보 없음" };
+      }
+      if (typeof payload.summary === "string" && payload.summary.trim()) {
+        return {
+          summary: payload.summary.trim(),
+          detail: typeof payload.detail === "string" && payload.detail.trim()
+            ? payload.detail.trim()
+            : JSON.stringify(payload)
+        };
+      }
+      const entries = Object.entries(payload).map(([k, v]) => `${k}: ${v}`);
+      return {
+        summary: entries.slice(0, 2).join(" · ") || "플레이 완료",
+        detail: entries.join(" · ") || "완료"
+      };
+    }
+
+    function recordGameResult(gameId, payload) {
+      if (!gameId) return;
+      const prev = state.records[gameId] || {
+        plays: 0,
+        bestText: "-",
+        lastText: "-",
+        logs: []
+      };
+      const { summary, detail } = formatResultPayload(payload);
+      const nowStr = new Date().toLocaleString("ko-KR", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const nextLogs = [{ at: nowStr, summary, detail }, ...prev.logs].slice(0, 15);
+      state.records[gameId] = {
+        plays: prev.plays + 1,
+        bestText: prev.bestText === "-" ? summary : prev.bestText,
+        lastText: summary,
+        logs: nextLogs
+      };
+      saveState();
+      if (activeTab === "main") renderMainGrid();
+      if (activeTab === "records") renderRecordsTab();
+    }
+
+    function renderMainGrid() {
+      gameGrid.innerHTML = GAMES.map((g) => {
+        const rec = state.records[g.id];
+        const metaText = rec && rec.plays > 0
+          ? `${rec.plays}회 플레이 · 최근 ${rec.lastText}`
+          : "기록 없음";
+        return `
+          <button type="button" class="game-card" data-game-id="${g.id}">
+            <div>
+              <div class="game-card-title">${g.name}</div>
+              <div class="game-card-desc">${g.desc}</div>
+            </div>
+            <div class="game-card-meta">${metaText}</div>
+          </button>
+        `;
+      }).join("");
+
+      gameGrid.querySelectorAll("[data-game-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = GAMES.find((item) => item.id === btn.dataset.gameId);
+          if (target) openGameStage(target);
+        });
+      });
+    }
+
+    function renderRecordsTab() {
+      recordList.innerHTML = GAMES.map((g) => {
+        const rec = state.records[g.id] || { plays: 0, bestText: "-", lastText: "-", logs: [] };
+        const isOpen = expandedRecordGameId === g.id;
+        const summaryLine = rec.plays > 0
+          ? `총 ${rec.plays}회 · 최근: ${rec.lastText}`
+          : "아직 플레이 기록이 없습니다.";
+
+        const detailHtml = isOpen ? `
+          <div class="record-detail">
+            <div class="detail-stats">
+              <div class="detail-box">
+                <div class="detail-k">총 플레이</div>
+                <div class="detail-v">${rec.plays}회</div>
+              </div>
+              <div class="detail-box">
+                <div class="detail-k">최근 기록</div>
+                <div class="detail-v">${rec.lastText}</div>
+              </div>
+            </div>
+            ${rec.logs.length === 0 ? `
+              <p class="empty-note">상세 이력이 없습니다.</p>
+            ` : `
+              <div class="history-rows">
+                ${rec.logs.map((item) => `
+                  <div class="history-row">
+                    <div>
+                      <div><strong>${item.summary}</strong></div>
+                      <div class="empty-note">${item.detail}</div>
+                    </div>
+                    <span class="history-time">${item.at}</span>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        ` : "";
+
+        return `
+          <article class="record-card">
+            <button type="button" class="record-trigger" data-record-game="${g.id}">
+              <div>
+                <div class="record-game-title">${g.name}</div>
+                <div class="record-summary">${summaryLine}</div>
+              </div>
+              <span class="record-badge">${isOpen ? "닫기" : "상세"}</span>
+            </button>
+            ${detailHtml}
+          </article>
+        `;
+      }).join("");
+
+      recordList.querySelectorAll("[data-record-game]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.recordGame;
+          expandedRecordGameId = expandedRecordGameId === id ? null : id;
+          renderRecordsTab();
+        });
+      });
+    }
+
+    function setStatus(msg, isErr = false) {
+      backupStatus.textContent = msg;
+      backupStatus.classList.toggle("err", isErr);
+    }
+
+    function exportBackupJson() {
+      const bundle = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const text = JSON.stringify(bundle, null, 2);
+      backupArea.value = text;
+      setStatus("백업 데이터를 생성했습니다.");
+      return text;
+    }
+
+    function restoreFromJsonString(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        const source = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+        if (!source || typeof source !== "object") {
+          throw new Error("형식 오류");
+        }
+        state = {
+          darkMode: Boolean(source.darkMode),
+          records: source.records && typeof source.records === "object" ? source.records : {}
+        };
+        saveState();
+        applyTheme();
+        renderMainGrid();
+        renderRecordsTab();
+        setStatus("백업 데이터를 복원했습니다.");
+      } catch {
+        setStatus("올바른 백업 JSON 형식이 아닙니다.", true);
+      }
+    }
+
+    // 이벤트 연결
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    btnBackToMain.addEventListener("click", closeGameStage);
+
+    btnToggleDark.addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    btnExportBackup.addEventListener("click", () => {
+      exportBackupJson();
+    });
+
+    btnCopyBackup.addEventListener("click", async () => {
+      const text = backupArea.value.trim() || exportBackupJson();
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("클립보드에 복사했습니다.");
+      } catch {
+        backupArea.select();
+        setStatus("텍스트 영역에서 직접 복사해 주세요.");
+      }
+    });
+
+    btnRestoreBackup.addEventListener("click", () => {
+      const raw = backupArea.value.trim();
+      if (!raw) {
+        setStatus("복원할 백업 데이터를 먼저 입력하세요.", true);
+        return;
+      }
+      restoreFromJsonString(raw);
+    });
+
+    btnPickBackupFile.addEventListener("click", () => {
+      backupFileInput.click();
+    });
+
+    backupFileInput.addEventListener("change", () => {
+      const file = backupFileInput.files && backupFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "");
+        backupArea.value = content;
+        restoreFromJsonString(content);
+      };
+      reader.readAsText(file);
+      backupFileInput.value = "";
+    });
+
+    btnResetAll.addEventListener("click", () => {
+      if (!window.confirm("모든 게임 기록과 설정을 초기화할까요?")) return;
+      state = createDefaultState();
+      expandedRecordGameId = null;
+      backupArea.value = "";
+      saveState();
+      applyTheme();
+      renderMainGrid();
+      renderRecordsTab();
+      setStatus("모든 기록과 설정을 초기화했습니다.");
+    });
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "GAME_RESULT") {
+        recordGameResult(msg.gameId, msg.payload);
+      }
+    });
+
+    window.addEventListener("pagehide", closeGameStage);
+
+    // 초기 렌더
+    applyTheme();
+    renderMainGrid();
+    renderRecordsTab();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

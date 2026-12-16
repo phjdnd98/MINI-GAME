@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>반응속도 테스트</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ready: #12b76a;
+      --danger: #d92d20;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-desc {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .round-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .round-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .round-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .custom-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .custom-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 14px;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .custom-apply-btn {
+      min-height: 42px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .custom-apply-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 진행 바 & 현재 평균 */
+    .play-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .play-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .avg-box {
+      text-align: right;
+    }
+
+    .avg-k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .avg-v {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* 중앙 배치 영역 */
+    .circle-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 0 12px;
+    }
+
+    .touch-circle {
+      width: min(256px, 62vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(17, 19, 24, 0.06);
+    }
+
+    .touch-circle.wait {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .touch-circle.ready {
+      background: var(--ready);
+      color: #ffffff;
+      border-color: var(--ready);
+    }
+
+    .touch-circle.early {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .touch-circle.done {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .circle-main {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .circle-sub {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.9;
+      line-height: 1.35;
+    }
+
+    .round-log {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .log-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .action-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main id="reactionApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    function mountReactionGame(rootEl, hooks = {}) {
+      let timerId = null;
+      let screen = "setup";        // "setup" | "play"
+      let selectedPreset = 3;      // 3 | 5 | 7 | 10 | "custom"
+      let customInputVal = 6;
+      let isCustomSelected = false;
+      let totalRounds = 3;
+      let phase = "wait";          // "wait" | "ready" | "early" | "done"
+      let results = [];
+      let signalTime = 0;
+
+      const clearPendingTimer = () => {
+        if (timerId !== null) {
+          window.clearTimeout(timerId);
+          timerId = null;
+        }
+      };
+
+      const clampRounds = (val) => {
+        const parsed = parseInt(val, 10);
+        if (!Number.isFinite(parsed)) return 1;
+        return Math.min(30, Math.max(1, parsed));
+      };
+
+      const getSelectedRounds = () => {
+        if (isCustomSelected) {
+          return clampRounds(customInputVal);
+        }
+        return selectedPreset;
+      };
+
+      const getCurrentAvg = () => {
+        if (!results.length) return null;
+        return Math.round(results.reduce((sum, v) => sum + v, 0) / results.length);
+      };
+
+      const scheduleSignal = () => {
+        clearPendingTimer();
+        phase = "wait";
+        render();
+        const delayMs = 1100 + Math.floor(Math.random() * 2200);
+        timerId = window.setTimeout(() => {
+          timerId = null;
+          if (screen !== "play" || phase !== "wait") return;
+          phase = "ready";
+          signalTime = performance.now();
+          render();
+        }, delayMs);
+      };
+
+      const startSession = () => {
+        clearPendingTimer();
+        totalRounds = getSelectedRounds();
+        results = [];
+        screen = "play";
+        scheduleSignal();
+      };
+
+      const backToSetup = () => {
+        clearPendingTimer();
+        screen = "setup";
+        phase = "wait";
+        results = [];
+        render();
+      };
+
+      const renderSetup = () => {
+        const activeCount = getSelectedRounds();
+        rootEl.innerHTML = `
+          <div class="top-desc">초록색 원이 나타나면 최대한 빠르게 터치해 평균 반응속도를 측정하세요.</div>
+
+          <section class="panel">
+            <h1 class="panel-title">라운드 선택</h1>
+            <div class="round-grid">
+              ${[3, 5, 7, 10].map(n => `
+                <button
+                  type="button"
+                  class="round-btn ${!isCustomSelected && selectedPreset === n ? "active" : ""}"
+                  data-preset="${n}"
+                >${n}라운드</button>
+              `).join("")}
+            </div>
+
+            <div class="custom-row">
+              <input
+                type="number"
+                id="customRoundInput"
+                class="custom-input"
+                min="1"
+                max="30"
+                inputmode="numeric"
+                placeholder="횟수 입력 (1~30)"
+                value="${customInputVal}"
+                aria-label="직접 입력할 라운드 수"
+              />
+              <button
+                type="button"
+                id="btnApplyCustom"
+                class="custom-apply-btn ${isCustomSelected ? "active" : ""}"
+              >직접입력</button>
+            </div>
+          </section>
+
+          <button type="button" id="btnStartGame" class="start-btn">시작 (${activeCount}라운드)</button>
+        `;
+
+        const inputEl = rootEl.querySelector("#customRoundInput");
+        const applyCustomBtn = rootEl.querySelector("#btnApplyCustom");
+        const startBtn = rootEl.querySelector("#btnStartGame");
+
+        rootEl.querySelectorAll("[data-preset]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedPreset = Number(btn.dataset.preset);
+            isCustomSelected = false;
+            render();
+          });
+        });
+
+        inputEl.addEventListener("input", () => {
+          customInputVal = clampRounds(inputEl.value);
+          isCustomSelected = true;
+          applyCustomBtn.classList.add("active");
+          rootEl.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+          startBtn.textContent = `시작 (${getSelectedRounds()}라운드)`;
+        });
+
+        applyCustomBtn.addEventListener("click", () => {
+          customInputVal = clampRounds(inputEl.value);
+          inputEl.value = String(customInputVal);
+          isCustomSelected = true;
+          render();
+        });
+
+        startBtn.addEventListener("click", startSession);
+      };
+
+      const renderPlay = () => {
+        const currentStep = phase === "done"
+          ? totalRounds
+          : Math.min(results.length + 1, totalRounds);
+        const progressPct = Math.round((results.length / totalRounds) * 100);
+        const avg = getCurrentAvg();
+
+        let circleClass = "wait";
+        let mainText = "초록색이 되면 터치";
+        let subText = "신호가 뜰 때까지 기다리세요";
+
+        if (phase === "ready") {
+          circleClass = "ready";
+          mainText = "지금 터치!";
+          subText = "바로 원을 누르세요";
+        } else if (phase === "early") {
+          circleClass = "early";
+          mainText = "너무 빨랐어요!";
+          subText = "초록색이 된 뒤 터치하세요\n(원을 눌러 다시 시도)";
+        } else if (phase === "done") {
+          circleClass = "done";
+          mainText = `평균 ${avg}ms`;
+          subText = `${totalRounds}라운드 측정 완료`;
+        }
+
+        rootEl.innerHTML = `
+          <div class="top-desc">초록색 원이 나타나면 최대한 빠르게 터치해 평균 반응속도를 측정하세요.</div>
+
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="progress-label">${currentStep}/${totalRounds} 라운드</div>
+              <div class="avg-box">
+                <div class="avg-k">현재 평균</div>
+                <div class="avg-v">${avg === null ? "-" : `${avg}ms`}</div>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" style="width:${progressPct}%;"></div>
+            </div>
+          </section>
+
+          <section class="circle-stage">
+            <button type="button" id="touchCircle" class="touch-circle ${circleClass}" ${phase === "done" ? "disabled" : ""}>
+              <div class="circle-main">${mainText}</div>
+              <div class="circle-sub">${subText.replace(/\n/g, "<br/>")}</div>
+            </button>
+
+            ${results.length > 0 ? `
+              <div class="round-log">
+                ${results.map((ms, idx) => `<span class="log-chip">${idx + 1}회: ${ms}ms</span>`).join("")}
+              </div>
+            ` : ""}
+
+            <div class="action-row">
+              <button type="button" id="btnPrevStep" class="action-btn">이전</button>
+              <button type="button" id="btnRestartStep" class="action-btn">다시시작</button>
+            </div>
+          </section>
+        `;
+
+        const circleBtn = rootEl.querySelector("#touchCircle");
+        if (circleBtn && phase !== "done") {
+          circleBtn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (phase === "wait") {
+              clearPendingTimer();
+              phase = "early";
+              render();
+            } else if (phase === "early") {
+              scheduleSignal();
+            } else if (phase === "ready") {
+              const elapsed = Math.max(1, Math.round(performance.now() - signalTime));
+              results.push(elapsed);
+
+              if (results.length >= totalRounds) {
+                clearPendingTimer();
+                phase = "done";
+                render();
+                if (typeof hooks.onFinish === "function") {
+                  hooks.onFinish({
+                    rounds: totalRounds,
+                    times: results.slice(),
+                    averageMs: getCurrentAvg()
+                  });
+                }
+              } else {
+                scheduleSignal();
+              }
+            }
+          });
+        }
+
+        rootEl.querySelector("#btnPrevStep").addEventListener("click", backToSetup);
+        rootEl.querySelector("#btnRestartStep").addEventListener("click", startSession);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearPendingTimer();
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("reactionApp");
+    const instance = mountReactionGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>글자색 맞추기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #067647;
+      --ok-soft: rgba(6, 118, 71, 0.1);
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-desc {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .opt-group + .opt-group {
+      margin-top: 14px;
+    }
+
+    .opt-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .mode-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mode-sub {
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 42px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 진행 바 & 점수 / 연속 */
+    .play-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .play-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.18s ease;
+    }
+
+    /* 문제 및 선택 버튼 중앙 배치 */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 0 8px;
+    }
+
+    .prompt-card {
+      width: 100%;
+      min-height: 168px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .rule-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .stroop-word {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .feedback-line {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .feedback-line.ok {
+      color: var(--ok);
+    }
+
+    .feedback-line.bad {
+      color: var(--danger);
+    }
+
+    .choice-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 52px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(17, 19, 24, 0.16);
+    }
+
+    .summary-card {
+      width: 100%;
+      padding: 16px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .summary-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .action-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main id="stroopApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const COLORS = [
+      { id: "red",    label: "빨강", hex: "#e11d48" },
+      { id: "blue",   label: "파랑", hex: "#2563eb" },
+      { id: "green",  label: "초록", hex: "#059669" },
+      { id: "yellow", label: "노랑", hex: "#eab308" },
+      { id: "purple", label: "보라", hex: "#7c3aed" },
+      { id: "orange", label: "주황", hex: "#ea580c" }
+    ];
+
+    const MODES = [
+      {
+        id: "ink",
+        title: "1. 글자 색을 맞추기",
+        desc: "단어 뜻이 아니라 글자의 색깔을 고릅니다."
+      },
+      {
+        id: "word",
+        title: "2. 글자를 읽기",
+        desc: "글자 색깔이 아니라 적힌 단어를 고릅니다."
+      },
+      {
+        id: "mixed",
+        title: "3. 혼합",
+        desc: "문제마다 글자 색 맞추기 또는 글자 읽기가 랜덤으로 뜹니다."
+      }
+    ];
+
+    /**
+     * 글자색 맞추기 독립 모듈
+     * - 허브 결합 시 mountColorStroopGame(rootEl, { onFinish }) 형태로 연결 가능
+     */
+    function mountColorStroopGame(rootEl, hooks = {}) {
+      let nextTimerId = null;
+      let screen = "setup";      // "setup" | "play"
+      let mode = "ink";          // "ink" | "word" | "mixed"
+      let totalQuestions = 15;   // 10 | 15 | 20
+
+      let qIndex = 0;
+      let score = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let correctCount = 0;
+      let currentQ = null;       // { askType: "ink" | "word", wordColor, inkColor, answerId }
+      let feedback = null;       // { ok: boolean, text: string } | null
+      let locked = false;
+      let finished = false;
+
+      const clearPendingTimer = () => {
+        if (nextTimerId !== null) {
+          window.clearTimeout(nextTimerId);
+          nextTimerId = null;
+        }
+      };
+
+      const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      const makeQuestion = () => {
+        const askType = mode === "mixed"
+          ? (Math.random() < 0.5 ? "ink" : "word")
+          : mode;
+
+        const wordColor = pickRandom(COLORS);
+        let inkColor = pickRandom(COLORS);
+        if (Math.random() < 0.8) {
+          const others = COLORS.filter(c => c.id !== wordColor.id);
+          inkColor = pickRandom(others);
+        }
+
+        const answerId = askType === "ink" ? inkColor.id : wordColor.id;
+        return { askType, wordColor, inkColor, answerId };
+      };
+
+      const startGame = () => {
+        clearPendingTimer();
+        qIndex = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+        correctCount = 0;
+        feedback = null;
+        locked = false;
+        finished = false;
+        currentQ = makeQuestion();
+        screen = "play";
+        render();
+      };
+
+      const backToSetup = () => {
+        clearPendingTimer();
+        screen = "setup";
+        finished = false;
+        locked = false;
+        feedback = null;
+        render();
+      };
+
+      const advanceQuestion = () => {
+        if (qIndex + 1 >= totalQuestions) {
+          finished = true;
+          locked = false;
+          render();
+          if (typeof hooks.onFinish === "function") {
+            hooks.onFinish({
+              mode,
+              totalQuestions,
+              correctCount,
+              score,
+              bestStreak
+            });
+          }
+          return;
+        }
+        qIndex += 1;
+        feedback = null;
+        locked = false;
+        currentQ = makeQuestion();
+        render();
+      };
+
+      const handleChoice = (pickedId) => {
+        if (locked || finished || !currentQ) return;
+        locked = true;
+
+        const isCorrect = pickedId === currentQ.answerId;
+        if (isCorrect) {
+          streak += 1;
+          bestStreak = Math.max(bestStreak, streak);
+          correctCount += 1;
+          score += 100 + Math.min(streak - 1, 5) * 20;
+          feedback = { ok: true, text: "정답!" };
+        } else {
+          streak = 0;
+          const answerObj = COLORS.find(c => c.id === currentQ.answerId);
+          feedback = { ok: false, text: `오답 (정답: ${answerObj ? answerObj.label : ""})` };
+        }
+
+        render();
+        clearPendingTimer();
+        nextTimerId = window.setTimeout(() => {
+          nextTimerId = null;
+          advanceQuestion();
+        }, 480);
+      };
+
+      const getModeLabel = (id) => {
+        const found = MODES.find(m => m.id === id);
+        return found ? found.title : "";
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <div class="top-desc">규칙에 맞게 글자의 색깔 또는 적힌 단어를 빠르게 선택하세요.</div>
+
+          <section class="panel">
+            <h1 class="panel-title">버전 선택</h1>
+            <div class="mode-list">
+              ${MODES.map(m => `
+                <button
+                  type="button"
+                  class="mode-btn ${mode === m.id ? "active" : ""}"
+                  data-mode="${m.id}"
+                >
+                  <span class="mode-name">${m.title}</span>
+                  <span class="mode-sub">${m.desc}</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">문제 수</span>
+              <div class="seg-grid-3">
+                ${[10, 15, 20].map(cnt => `
+                  <button
+                    type="button"
+                    class="seg-btn ${totalQuestions === cnt ? "active" : ""}"
+                    data-count="${cnt}"
+                  >${cnt}문제</button>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <button type="button" id="btnStartStroop" class="start-btn">시작 (${getModeLabel(mode)})</button>
+        `;
+
+        rootEl.querySelectorAll("[data-mode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            mode = btn.dataset.mode;
+            render();
+          });
+        });
+
+        rootEl.querySelectorAll("[data-count]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            totalQuestions = Number(btn.dataset.count);
+            render();
+          });
+        });
+
+        rootEl.querySelector("#btnStartStroop").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const answeredCount = finished ? totalQuestions : qIndex;
+        const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+        const displayStep = finished ? totalQuestions : qIndex + 1;
+
+        const ruleText = currentQ && currentQ.askType === "ink"
+          ? "글자 색을 맞추세요!"
+          : "글자를 읽으세요!";
+
+        rootEl.innerHTML = `
+          <div class="top-desc">규칙에 맞게 글자의 색깔 또는 적힌 단어를 빠르게 선택하세요.</div>
+
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <div class="stat-k">진행</div>
+                <div class="stat-v">${displayStep}/${totalQuestions}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">점수</div>
+                <div class="stat-v">${score}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">연속</div>
+                <div class="stat-v">${streak}</div>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" style="width:${progressPct}%;"></div>
+            </div>
+          </section>
+
+          <section class="stage">
+            ${finished ? `
+              <div class="summary-card">
+                <div class="summary-title">최종 점수 ${score}점</div>
+                <div class="summary-sub">정답 ${correctCount}/${totalQuestions} · 최대 연속 ${bestStreak}회 · ${getModeLabel(mode)}</div>
+              </div>
+            ` : `
+              <div class="prompt-card">
+                <span class="rule-badge">${ruleText}</span>
+                <div
+                  class="stroop-word"
+                  style="color:${currentQ.inkColor.hex};"
+                >${currentQ.wordColor.label}</div>
+                <div class="feedback-line ${feedback ? (feedback.ok ? "ok" : "bad") : ""}">
+                  ${feedback ? feedback.text : ""}
+                </div>
+              </div>
+
+              <div class="choice-grid">
+                ${COLORS.map(c => `
+                  <button
+                    type="button"
+                    class="choice-btn"
+                    data-pick="${c.id}"
+                    ${locked ? "disabled" : ""}
+                  >
+                    <span class="color-dot" style="background:${c.hex};"></span>
+                    <span>${c.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            `}
+
+            <div class="action-row">
+              <button type="button" id="btnPrevStroop" class="action-btn">이전</button>
+              <button type="button" id="btnRestartStroop" class="action-btn">다시시작</button>
+            </div>
+          </section>
+        `;
+
+        if (!finished) {
+          rootEl.querySelectorAll("[data-pick]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              handleChoice(btn.dataset.pick);
+            });
+          });
+        }
+
+        rootEl.querySelector("#btnPrevStroop").addEventListener("click", backToSetup);
+        rootEl.querySelector("#btnRestartStroop").addEventListener("click", startGame);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearPendingTimer();
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("stroopApp");
+    const instance = mountColorStroopGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>

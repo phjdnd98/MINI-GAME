@@ -1,0 +1,12 @@
+{
+  "name": "미니게임 허브",
+  "short_name": "미니게임",
+  "description": "모바일에서 즐기는 미니게임 모음",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": []
+}

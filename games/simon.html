@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>사이먼게임</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef0f4;
+      --text: #111318;
+      --text-secondary: #3b404c;
+      --text-muted: #6b7280;
+      --border: #e5e8ef;
+      --border-strong: #cfd6e2;
+      --accent: #111318;
+      --accent-text: #ffffff;
+      --ok: #16a34a;
+      --danger: #d92d20;
+      --danger-soft: rgba(217, 45, 32, 0.1);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+
+      /* 연한 색(기본) / 진한 색(활성) */
+      --red-soft: #fde8ec;
+      --red-border: #f5b5c2;
+      --red-vivid: #e11d48;
+
+      --yellow-soft: #fef9c3;
+      --yellow-border: #fde047;
+      --yellow-vivid: #eab308;
+
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --green-vivid: #16a34a;
+
+      --blue-soft: #dbeafe;
+      --blue-border: #93c5fd;
+      --blue-vivid: #2563eb;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      touch-action: manipulation;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, box-shadow 0.18s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .page {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-desc {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 상단 진행 바 & 상태 */
+    .play-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .play-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-k {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--ok);
+      border-radius: 999px;
+      transition: width 0.14s ease, background-color 0.2s ease;
+    }
+
+    .progress-fill.countdown {
+      background: var(--danger);
+      transition: background-color 0.2s ease;
+    }
+
+    /* 중앙 보드 영역 */
+    .board-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 4px 0 8px;
+    }
+
+    .status-strip {
+      width: 100%;
+      max-width: 360px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .status-strip.countdown {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .simon-grid {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .simon-pad {
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      border-radius: var(--radius-md);
+      border-width: 2px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.14s ease, box-shadow 0.22s ease;
+    }
+
+    /* 1. 빨강 */
+    .simon-pad[data-color="red"] {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: #9f1239;
+    }
+    .simon-pad[data-color="red"].lit {
+      background: var(--red-vivid);
+      border-color: var(--red-vivid);
+      color: #ffffff;
+      transform: scale(1.03);
+      box-shadow: 0 10px 22px rgba(225, 29, 72, 0.32);
+    }
+
+    /* 2. 노랑 */
+    .simon-pad[data-color="yellow"] {
+      background: var(--yellow-soft);
+      border-color: var(--yellow-border);
+      color: #854d0e;
+    }
+    .simon-pad[data-color="yellow"].lit {
+      background: var(--yellow-vivid);
+      border-color: var(--yellow-vivid);
+      color: #111318;
+      transform: scale(1.03);
+      box-shadow: 0 10px 22px rgba(234, 179, 8, 0.34);
+    }
+
+    /* 3. 초록 */
+    .simon-pad[data-color="green"] {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #166534;
+    }
+    .simon-pad[data-color="green"].lit {
+      background: var(--green-vivid);
+      border-color: var(--green-vivid);
+      color: #ffffff;
+      transform: scale(1.03);
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.32);
+    }
+
+    /* 4. 파랑 */
+    .simon-pad[data-color="blue"] {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: #1e40af;
+    }
+    .simon-pad[data-color="blue"].lit {
+      background: var(--blue-vivid);
+      border-color: var(--blue-vivid);
+      color: #ffffff;
+      transform: scale(1.03);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
+    }
+
+    .result-banner {
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .result-banner.ended {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .action-row {
+      width: 100%;
+      max-width: 360px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main id="simonApp" class="page"></main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const PADS = [
+      { id: "red",    label: "빨강" },
+      { id: "yellow", label: "노랑" },
+      { id: "green",  label: "초록" },
+      { id: "blue",   label: "파랑" }
+    ];
+
+    const IDLE_TIMEOUT_MS = 5000;
+    const COUNTDOWN_TOTAL_MS = 3000;
+
+    /**
+     * 사이먼게임 독립 모듈
+     * - 허브 결합 시 mountSimonGame(rootEl, { onFinish }) 형태로 연결 가능
+     */
+    function mountSimonGame(rootEl, hooks = {}) {
+      const timers = new Set();
+
+      let screen = "setup";      // "setup" | "play"
+      let phase = "idle";        // "demo" | "input" | "countdown" | "gameover"
+      let endReason = "";        // "timeout" | "wrong"
+
+      let sequence = [];
+      let inputIndex = 0;
+      let stage = 0;
+      let litColor = null;
+
+      let countdownStartAt = 0;
+      let countdownLeftSec = 3;
+
+      const schedule = (fn, delayMs) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          fn();
+        }, delayMs);
+        timers.add(id);
+        return id;
+      };
+
+      const clearAllTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        timers.clear();
+      };
+
+      const randomColorId = () => {
+        const picked = PADS[Math.floor(Math.random() * PADS.length)];
+        return picked.id;
+      };
+
+      const startCountdown = () => {
+        if (phase !== "input") return;
+        phase = "countdown";
+        countdownStartAt = performance.now();
+        countdownLeftSec = 3;
+        render();
+
+        const tick = () => {
+          if (phase !== "countdown") return;
+          const elapsed = performance.now() - countdownStartAt;
+          const remainMs = Math.max(0, COUNTDOWN_TOTAL_MS - elapsed);
+          countdownLeftSec = Math.max(1, Math.ceil(remainMs / 1000));
+
+          if (remainMs <= 0) {
+            finishGame("timeout");
+            return;
+          }
+
+          updateHudOnly();
+          schedule(tick, 30);
+        };
+
+        schedule(tick, 30);
+      };
+
+      const armIdleTimer = () => {
+        if (phase !== "input") return;
+        schedule(() => {
+          if (phase === "input") {
+            startCountdown();
+          }
+        }, IDLE_TIMEOUT_MS);
+      };
+
+      const finishGame = (reason) => {
+        if (phase === "gameover") return;
+        clearAllTimers();
+        phase = "gameover";
+        endReason = reason;
+        litColor = null;
+        render();
+
+        if (typeof hooks.onFinish === "function") {
+          hooks.onFinish({
+            reachedStage: stage,
+            sequenceLength: sequence.length,
+            reason
+          });
+        }
+      };
+
+      const flashPad = (colorId, durationMs, onDone) => {
+        litColor = colorId;
+        renderPadsOnly();
+        schedule(() => {
+          if (litColor === colorId) {
+            litColor = null;
+            renderPadsOnly();
+          }
+          if (typeof onDone === "function") onDone();
+        }, durationMs);
+      };
+
+      const playSequence = () => {
+        clearAllTimers();
+        phase = "demo";
+        inputIndex = 0;
+        litColor = null;
+        render();
+
+        let idx = 0;
+        const stepDelay = Math.max(220, 420 - Math.min(stage * 10, 180));
+        const flashMs = Math.max(260, 480 - Math.min(stage * 12, 200));
+
+        const runNext = () => {
+          if (screen !== "play" || phase !== "demo") return;
+          if (idx >= sequence.length) {
+            phase = "input";
+            render();
+            armIdleTimer();
+            return;
+          }
+          const colorId = sequence[idx];
+          idx += 1;
+          flashPad(colorId, flashMs, () => {
+            schedule(runNext, stepDelay);
+          });
+        };
+
+        schedule(runNext, 320);
+      };
+
+      const nextStage = () => {
+        stage += 1;
+        sequence.push(randomColorId());
+        playSequence();
+      };
+
+      const startGame = () => {
+        clearAllTimers();
+        sequence = [];
+        inputIndex = 0;
+        stage = 0;
+        endReason = "";
+        litColor = null;
+        countdownLeftSec = 3;
+        screen = "play";
+        nextStage();
+      };
+
+      const backToSetup = () => {
+        clearAllTimers();
+        screen = "setup";
+        phase = "idle";
+        litColor = null;
+        render();
+      };
+
+      const handlePadPress = (colorId) => {
+        if (screen !== "play") return;
+        if (phase !== "input" && phase !== "countdown") return;
+
+        clearAllTimers();
+        phase = "input";
+
+        const expected = sequence[inputIndex];
+        if (colorId !== expected) {
+          flashPad(colorId, 240, () => {
+            finishGame("wrong");
+          });
+          return;
+        }
+
+        inputIndex += 1;
+        flashPad(colorId, 220);
+
+        if (inputIndex >= sequence.length) {
+          schedule(() => {
+            if (screen === "play" && phase !== "gameover") {
+              nextStage();
+            }
+          }, 340);
+        } else {
+          render();
+          armIdleTimer();
+        }
+      };
+
+      const getHudData = () => {
+        if (phase === "countdown") {
+          const elapsed = performance.now() - countdownStartAt;
+          const remainPct = Math.max(
+            0,
+            Math.min(100, ((COUNTDOWN_TOTAL_MS - elapsed) / COUNTDOWN_TOTAL_MS) * 100)
+          );
+          return {
+            leftVal: `${stage}단계`,
+            midVal: `${inputIndex}/${sequence.length}`,
+            pct: remainPct,
+            isCountdown: true
+          };
+        }
+
+        return {
+          leftVal: `${stage}단계`,
+          midVal: `${inputIndex}/${sequence.length}`,
+          pct: phase === "gameover" ? 0 : 100,
+          isCountdown: false
+        };
+      };
+
+      const updateHudOnly = () => {
+        const hud = getHudData();
+        const lVal = rootEl.querySelector("#hudLeftVal");
+        const mVal = rootEl.querySelector("#hudMidVal");
+        const bar = rootEl.querySelector("#hudProgressFill");
+        const strip = rootEl.querySelector("#statusStrip");
+
+        if (lVal) lVal.textContent = hud.leftVal;
+        if (mVal) mVal.textContent = hud.midVal;
+        if (bar) {
+          bar.style.width = `${hud.pct}%`;
+          bar.classList.toggle("countdown", hud.isCountdown);
+        }
+        if (strip && phase === "countdown") {
+          strip.textContent = `5초간 입력이 없어 ${countdownLeftSec}초 뒤 종료됩니다!`;
+          strip.classList.add("countdown");
+        }
+      };
+
+      const renderPadsOnly = () => {
+        const grid = rootEl.querySelector("#simonGrid");
+        if (!grid) return;
+        grid.querySelectorAll("[data-color]").forEach((btn) => {
+          const c = btn.dataset.color;
+          btn.classList.toggle("lit", litColor === c);
+        });
+      };
+
+      const renderSetup = () => {
+        rootEl.innerHTML = `
+          <div class="top-desc">진하게 빛나는 색 순서를 기억해 같은 순서로 눌러 단계를 이어가세요.</div>
+
+          <section class="panel">
+            <h1 class="panel-title">게임 규칙</h1>
+            <ul class="rule-list">
+              <li>매 단계마다 빨강·노랑·초록·파랑 중 한 색이 순서에 추가됩니다.</li>
+              <li>마지막으로 누른 뒤 <strong>5초</strong> 동안 입력이 없으면 <strong>3초 카운트다운</strong> 후 게임이 종료됩니다.</li>
+              <li>평소 연한 색으로 대기하다가 타이밍에 맞춰 진한 색으로 전환됩니다.</li>
+            </ul>
+          </section>
+
+          <button type="button" id="btnStartSimon" class="start-btn">시작</button>
+        `;
+
+        rootEl.querySelector("#btnStartSimon").addEventListener("click", startGame);
+      };
+
+      const renderPlay = () => {
+        const hud = getHudData();
+
+        let statusText = "순서를 기억하세요...";
+        if (phase === "input") {
+          statusText = "순서대로 터치하세요 (5초 무입력 시 3초 카운트)";
+        } else if (phase === "countdown") {
+          statusText = `5초간 입력이 없어 ${countdownLeftSec}초 뒤 종료됩니다!`;
+        } else if (phase === "gameover") {
+          statusText = endReason === "timeout"
+            ? "무입력 카운트다운 종료"
+            : "순서가 틀려 종료되었습니다";
+        }
+
+        const resultSummary = endReason === "timeout"
+          ? `시간 초과 종료 · 도달 기록: ${stage}단계`
+          : `게임 종료 · 도달 기록: ${stage}단계`;
+
+        rootEl.innerHTML = `
+          <div class="top-desc">진하게 빛나는 색 순서를 기억해 같은 순서로 눌러 단계를 이어가세요.</div>
+
+          <section class="play-top">
+            <div class="play-meta">
+              <div class="stat-box">
+                <div class="stat-k">단계</div>
+                <div id="hudLeftVal" class="stat-v">${hud.leftVal}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-k">순서 진행</div>
+                <div id="hudMidVal" class="stat-v">${hud.midVal}</div>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="hudProgressFill" class="progress-fill ${hud.isCountdown ? "countdown" : ""}" style="width:${hud.pct}%;"></div>
+            </div>
+          </section>
+
+          <section class="board-stage">
+            <div id="statusStrip" class="status-strip ${phase === "countdown" ? "countdown" : ""}">${statusText}</div>
+
+            <div id="simonGrid" class="simon-grid">
+              ${PADS.map((p) => `
+                <button
+                  type="button"
+                  class="simon-pad ${litColor === p.id ? "lit" : ""}"
+                  data-color="${p.id}"
+                  ${(phase === "demo" || phase === "gameover") ? "disabled" : ""}
+                >${p.label}</button>
+              `).join("")}
+            </div>
+
+            ${phase === "gameover" ? `
+              <div class="result-banner ended">${resultSummary}</div>
+            ` : ""}
+
+            <div class="action-row">
+              <button type="button" id="btnPrevSimon" class="action-btn">이전</button>
+              <button type="button" id="btnRestartSimon" class="action-btn">다시시작</button>
+            </div>
+          </section>
+        `;
+
+        rootEl.querySelectorAll("[data-color]").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handlePadPress(btn.dataset.color);
+          });
+        });
+
+        rootEl.querySelector("#btnPrevSimon").addEventListener("click", backToSetup);
+        rootEl.querySelector("#btnRestartSimon").addEventListener("click", startGame);
+      };
+
+      const render = () => {
+        if (screen === "setup") renderSetup();
+        else renderPlay();
+      };
+
+      render();
+
+      return {
+        cleanup: () => {
+          clearAllTimers();
+        }
+      };
+    }
+
+    const appRoot = document.getElementById("simonApp");
+    const instance = mountSimonGame(appRoot);
+    window.addEventListener("pagehide", () => instance.cleanup());
+  })();
+  </script>
+</body>
+</html>
