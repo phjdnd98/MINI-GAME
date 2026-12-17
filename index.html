@@ -3,49 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#f2faf6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>미니게임 허브</title>
+  <title>Mint Box - 미니게임 허브</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f7f8fa;
-      --surface-2: #eef0f4;
-      --text: #111318;
-      --text-secondary: #3b404c;
+      --bg: #f2faf6;
+      --surface: #ffffff;
+      --surface-2: #e8f5ee;
+      --text: #111827;
+      --text-secondary: #374151;
       --text-muted: #6b7280;
-      --border: #e5e8ef;
-      --border-strong: #cfd6e2;
-      --accent: #111318;
+      --border: #e3ece7;
+      --border-strong: #c9ddd3;
+      --mint: #4ad9a1;
+      --mint-dark: #0f7657;
+      --mint-soft: #d9f3e7;
+      --accent: #111827;
       --accent-text: #ffffff;
       --danger: #d92d20;
       --danger-soft: rgba(217, 45, 32, 0.1);
       --ok: #067647;
       --ok-soft: rgba(6, 118, 71, 0.12);
-      --radius-sm: 10px;
-      --radius-md: 14px;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.04);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #202530;
-      --text: #f3f5f8;
-      --text-secondary: #c8cfd9;
-      --text-muted: #8b94a5;
-      --border: #262b36;
-      --border-strong: #363d4d;
-      --accent: #f3f5f8;
-      --accent-text: #0f1115;
+      --bg: #0f1412;
+      --surface: #171e1b;
+      --surface-2: #1f2925;
+      --text: #f3f7f5;
+      --text-secondary: #c5d1cc;
+      --text-muted: #8a9992;
+      --border: #24302b;
+      --border-strong: #32423b;
+      --mint: #34d399;
+      --mint-dark: #6ee7b7;
+      --mint-soft: rgba(52, 211, 153, 0.16);
+      --accent: #34d399;
+      --accent-text: #0b1713;
       --danger: #f04438;
       --danger-soft: rgba(240, 68, 56, 0.16);
       --ok: #12b76a;
       --ok-soft: rgba(18, 183, 106, 0.16);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
     *, *::before, *::after {
@@ -76,10 +84,10 @@
       max-width: 520px;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px calc(84px + var(--safe-bottom));
+      padding: calc(16px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     #tabMain,
@@ -93,12 +101,137 @@
       flex: 1;
     }
 
-    .top-header {
-      padding: 4px 2px;
+    /* 상단 Mint Box 로고 (시안보다 약간 컴팩트하게 조정) */
+    .brand-header {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 0 8px;
+    }
+
+    .brand-logo-svg {
+      width: 38px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .brand-wordmark .mint-text {
+      color: var(--mint);
+    }
+
+    /* 카테고리 섹션 */
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .category-group {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+    }
+
+    .category-title {
+      margin: 0;
+      padding: 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .game-row {
+      width: 100%;
+      padding: 13px 14px;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .game-row + .game-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .game-row:active {
+      background: var(--surface-2);
+    }
+
+    .game-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .game-icon-box svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .game-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .game-desc {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-chevron {
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    /* 서브 탭 헤더 */
+    .top-header {
+      padding: 6px 4px 2px;
     }
 
     .page-title {
@@ -114,75 +247,38 @@
       color: var(--text-muted);
     }
 
-    /* 1. 메인 탭 - 2열 게임 그리드 */
-    .game-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .game-card {
-      text-align: left;
-      padding: 13px 14px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
-    }
-
-    .game-card:active {
-      transform: scale(0.98);
-      background: var(--surface-2);
-    }
-
-    .game-card-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .game-card-desc {
-      margin-top: 3px;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    .game-card-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    /* 게임 플레이 스테이지 - 상단 영역 풀폭 & 중앙 제목 */
+    /* 게임 플레이 스테이지 - 상단 바 중앙 정렬 & 재시작 버튼 */
     .stage-bar {
       width: 100%;
       display: grid;
-      grid-template-columns: 84px 1fr 84px;
+      grid-template-columns: 78px 1fr 78px;
       align-items: center;
       gap: 8px;
       padding: 2px 0;
-      background: transparent;
-      border: 0;
     }
 
-    .back-btn {
+    .stage-btn {
       min-height: 36px;
       padding: 0 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--accent-text);
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      justify-self: start;
       white-space: nowrap;
+    }
+
+    .stage-btn.back {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      justify-self: start;
+    }
+
+    .stage-btn.restart {
+      justify-self: end;
     }
 
     .stage-name {
@@ -194,19 +290,14 @@
       text-overflow: ellipsis;
     }
 
-    .stage-spacer {
-      width: 84px;
-      height: 1px;
-      justify-self: end;
-    }
-
     .frame-box {
       flex: 1;
       min-height: 74dvh;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       overflow: hidden;
-      background: var(--bg);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
     }
 
     .game-frame {
@@ -228,6 +319,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
     }
 
@@ -248,6 +340,34 @@
       background: var(--surface-2);
     }
 
+    .record-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .record-icon-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .record-icon-sm svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .record-game-title {
       font-size: 14.5px;
       font-weight: 800;
@@ -262,7 +382,7 @@
     .record-badge {
       font-size: 12px;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--mint-dark);
       white-space: nowrap;
     }
 
@@ -282,7 +402,7 @@
     }
 
     .detail-box {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: var(--radius-sm);
       background: var(--bg);
       border: 1px solid var(--border);
@@ -306,7 +426,7 @@
     }
 
     .history-row {
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       background: var(--bg);
       border: 1px solid var(--border);
@@ -326,7 +446,7 @@
     .empty-note {
       font-size: 12px;
       color: var(--text-muted);
-      margin: 8px 0 0;
+      margin: 6px 0 0;
     }
 
     /* 3. 설정 탭 */
@@ -340,6 +460,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -378,9 +499,9 @@
     }
 
     .toggle-btn.on {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
+      background: var(--mint-dark);
+      color: #ffffff;
+      border-color: var(--mint-dark);
     }
 
     .btn-row {
@@ -436,16 +557,16 @@
       color: var(--danger);
     }
 
-    /* 하단 3탭 내비게이션 */
+    /* 하단 3탭 내비게이션 (Mint Box 시안 스타일) */
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 20;
-      background: var(--bg);
+      background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 6px 12px calc(6px + var(--safe-bottom));
+      padding: 8px 16px calc(8px + var(--safe-bottom));
     }
 
     .bottom-nav-inner {
@@ -453,27 +574,28 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
     }
 
     .nav-tab {
-      min-height: 46px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 0;
       background: transparent;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: background-color 0.14s ease, color 0.14s ease;
     }
 
     .nav-tab svg {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       flex-shrink: 0;
       stroke: currentColor;
       fill: none;
@@ -483,10 +605,13 @@
     }
 
     .nav-tab.active {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
+      background: var(--mint-soft);
+      color: var(--mint-dark);
       font-weight: 800;
+    }
+
+    .nav-tab.active svg.fill-active {
+      fill: currentColor;
     }
 
     .hidden {
@@ -499,20 +624,26 @@
     <!-- 1. 메인 탭 -->
     <section id="tabMain">
       <div id="hubListView">
-        <header class="top-header">
-          <div>
-            <h1 class="page-title">미니게임</h1>
-            <p class="page-sub">원하는 게임을 선택해 바로 시작하세요.</p>
-          </div>
+        <header class="brand-header" aria-label="Mint Box">
+          <svg class="brand-logo-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+            <path d="M18 10h28c8.8 0 15.2 6.8 14.3 15.6l-1.3 11.4c-.6 5.4-5.4 8.2-10.1 5.9l-6.6-3.3c-1.8-.9-3.7-1.4-5.7-1.4h-9.2c-2 0-3.9.5-5.7 1.4l-6.6 3.3c-4.7 2.3-9.5-.5-10.1-5.9L3.7 25.6C2.8 16.8 9.2 10 18 10z" fill="#4ad9a1"/>
+            <path d="M19 18v10M14 23h10" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="44" cy="19" r="2.2" fill="#ffffff"/>
+            <circle cx="49" cy="24" r="2.2" fill="#ffffff"/>
+            <circle cx="44" cy="29" r="2.2" fill="#ffffff"/>
+            <circle cx="39" cy="24" r="2.2" fill="#ffffff"/>
+          </svg>
+          <span class="brand-wordmark">Mint <span class="mint-text">Box</span></span>
         </header>
-        <div id="gameGrid" class="game-grid"></div>
+
+        <div id="categoryList" class="category-list"></div>
       </div>
 
       <div id="hubStageView" class="hidden">
         <div class="stage-bar">
-          <button type="button" id="btnBackToMain" class="back-btn">메인으로</button>
+          <button type="button" id="btnBackToMain" class="stage-btn back">메인으로</button>
           <span id="stageGameTitle" class="stage-name"></span>
-          <span class="stage-spacer" aria-hidden="true"></span>
+          <button type="button" id="btnRestartStage" class="stage-btn restart">재시작</button>
         </div>
         <div class="frame-box">
           <iframe id="gameFrame" class="game-frame" title="선택된 게임 화면"></iframe>
@@ -523,10 +654,8 @@
     <!-- 2. 기록 탭 -->
     <section id="tabRecords" class="hidden">
       <header class="top-header">
-        <div>
-          <h1 class="page-title">기록</h1>
-          <p class="page-sub">게임을 눌러 상세 기록을 확인하세요.</p>
-        </div>
+        <h1 class="page-title">기록</h1>
+        <p class="page-sub">게임을 눌러 상세 기록을 확인하세요.</p>
       </header>
       <div id="recordList" class="record-list"></div>
     </section>
@@ -534,10 +663,8 @@
     <!-- 3. 설정 탭 -->
     <section id="tabSettings" class="hidden">
       <header class="top-header">
-        <div>
-          <h1 class="page-title">설정</h1>
-          <p class="page-sub">화면 테마와 데이터 백업·초기화를 관리합니다.</p>
-        </div>
+        <h1 class="page-title">설정</h1>
+        <p class="page-sub">화면 테마와 데이터 백업·초기화를 관리합니다.</p>
       </header>
 
       <div class="settings-stack">
@@ -593,7 +720,7 @@
   <nav class="bottom-nav" aria-label="하단 메뉴">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-tab active" data-tab="main">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="fill-active" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
         </svg>
         <span>메인</span>
@@ -624,19 +751,47 @@
 
     const STORAGE_KEY = "minigame_hub_state_v1";
 
+    const ICONS = {
+      bolt: `<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`,
+      target: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+      grid4: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`,
+      cards: `<svg viewBox="0 0 24 24"><rect x="4" y="6" width="9" height="13" rx="2" transform="rotate(-8 8.5 12.5)"/><rect x="11" y="5" width="9" height="13" rx="2" transform="rotate(8 15.5 11.5)"/></svg>`,
+      numbers: `<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" fill="currentColor" stroke="none" font-size="11.5" font-weight="800" font-family="sans-serif">1·2·3</text></svg>`,
+      palette: `<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a1.5 1.5 0 0 1 1.5-1.5H17a4 4 0 0 0 4-4c0-4.97-4.03-9.5-9-9.5z"/><circle cx="8" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+      bulb: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.5 1.3 2.4h5c.1-.9.6-1.8 1.3-2.4A6 6 0 0 0 12 3z"/></svg>`,
+      hash: `<svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>`,
+      dice: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+      wheel: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+      ladder: `<svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg>`,
+      cylinder: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="16.2" cy="14.4" r="1.7"/><circle cx="7.8" cy="14.4" r="1.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>`
+    };
+
+    const CHEVRON_SVG = `<svg class="row-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+
     const GAMES = [
-      { id: "reaction", name: "반응속도 테스트", desc: "신호에 맞춰 빠르게 터치", src: "./games/reaction.html" },
-      { id: "oneTo15", name: "1부터 15까지", desc: "숫자 1~15 순서대로 터치", src: "./games/one-to-fifteen.html" },
-      { id: "stroop", name: "스트룹 컬러 테스트", desc: "글자의 색깔 빠르게 구분", src: "./games/stroop.html" },
-      { id: "mole", name: "두더지 잡기", desc: "제한 시간 내 빠른 터치", src: "./games/mole.html" },
-      { id: "simon", name: "사이먼게임", desc: "빛나는 순서 기억하기", src: "./games/simon.html" },
-      { id: "cardMatch", name: "카드 짝맞추기", desc: "같은 카드 짝 찾기", src: "./games/card-match.html" },
-      { id: "lightsOut", name: "라이트아웃", desc: "상하좌우 반전으로 소등", src: "./games/lights-out.html" },
-      { id: "baseball", name: "숫자야구", desc: "스트라이크·볼 추리", src: "./games/bulls-and-cows.html" },
-      { id: "yahtzee", name: "야찌", desc: "주사위 5개로 조합 완성", src: "./games/yahtzee.html" },
-      { id: "roulette", name: "룰렛", desc: "항목 설정 후 회전 추첨", src: "./games/roulette.html" },
-      { id: "ladder", name: "사다리타기", desc: "출발·도착 설정 후 경로 확인", src: "./games/ladder-game.html" },
-      { id: "russianRoulette", name: "러시안 룰렛", desc: "실탄을 피한 생존 추첨", src: "./games/russian-roulette.html" }
+      // 순발력 · 반응
+      { id: "reaction", category: "순발력 · 반응", name: "반응속도 테스트", desc: "신호에 맞춰 빠르게 터치", src: "./games/reaction.html", color: "#ff5c5c", icon: ICONS.bolt },
+      { id: "mole", category: "순발력 · 반응", name: "두더지 잡기", desc: "제한 시간 내 빠른 터치", src: "./games/mole.html", color: "#f5b800", icon: ICONS.target },
+      // 기억력 · 집중력
+      { id: "simon", category: "기억력 · 집중력", name: "사이먼게임", desc: "빛나는 순서 기억하기", src: "./games/simon.html", color: "#7c4dff", icon: ICONS.grid4 },
+      { id: "cardMatch", category: "기억력 · 집중력", name: "카드 짝맞추기", desc: "같은 카드 짝 찾기", src: "./games/card-match.html", color: "#536dfe", icon: ICONS.cards },
+      // 두뇌 · 퍼즐
+      { id: "oneTo15", category: "두뇌 · 퍼즐", name: "1부터 15까지", desc: "숫자 1~15 순서대로 터치", src: "./games/one-to-fifteen.html", color: "#2da6f8", icon: ICONS.numbers },
+      { id: "stroop", category: "두뇌 · 퍼즐", name: "스트룹 컬러 테스트", desc: "글자의 색깔 빠르게 구분", src: "./games/stroop.html", color: "#00b87c", icon: ICONS.palette },
+      { id: "lightsOut", category: "두뇌 · 퍼즐", name: "라이트아웃", desc: "상하좌우 반전 소등", src: "./games/lights-out.html", color: "#f97316", icon: ICONS.bulb },
+      { id: "baseball", category: "두뇌 · 퍼즐", name: "숫자야구", desc: "스트라이크·볼 추리", src: "./games/bulls-and-cows.html", color: "#0ea5e9", icon: ICONS.hash },
+      // 운 · 파티 게임
+      { id: "yahtzee", category: "운 · 파티 게임", name: "야찌", desc: "주사위 5개로 조합 완성", src: "./games/yahtzee.html", color: "#ec4899", icon: ICONS.dice },
+      { id: "roulette", category: "운 · 파티 게임", name: "룰렛", desc: "항목 설정 후 회전 추첨", src: "./games/roulette.html", color: "#14b8a6", icon: ICONS.wheel },
+      { id: "ladder", category: "운 · 파티 게임", name: "사다리타기", desc: "출발·도착 설정 후 경로 확인", src: "./games/ladder-game.html", color: "#6366f1", icon: ICONS.ladder },
+      { id: "russianRoulette", category: "운 · 파티 게임", name: "러시안 룰렛", desc: "실탄을 피한 생존 추첨", src: "./games/russian-roulette.html", color: "#ef4444", icon: ICONS.cylinder }
+    ];
+
+    const CATEGORY_ORDER = [
+      "순발력 · 반응",
+      "기억력 · 집중력",
+      "두뇌 · 퍼즐",
+      "운 · 파티 게임"
     ];
 
     const createDefaultState = () => ({
@@ -647,16 +802,18 @@
     let state = loadState();
     let activeTab = "main";
     let expandedRecordGameId = null;
+    let currentGameSrc = "";
 
     const tabMain = document.getElementById("tabMain");
     const tabRecords = document.getElementById("tabRecords");
     const tabSettings = document.getElementById("tabSettings");
     const hubListView = document.getElementById("hubListView");
     const hubStageView = document.getElementById("hubStageView");
-    const gameGrid = document.getElementById("gameGrid");
+    const categoryList = document.getElementById("categoryList");
     const stageGameTitle = document.getElementById("stageGameTitle");
     const gameFrame = document.getElementById("gameFrame");
     const btnBackToMain = document.getElementById("btnBackToMain");
+    const btnRestartStage = document.getElementById("btnRestartStage");
 
     const recordList = document.getElementById("recordList");
     const btnToggleDark = document.getElementById("btnToggleDark");
@@ -693,7 +850,7 @@
       document.documentElement.setAttribute("data-theme", state.darkMode ? "dark" : "light");
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute("content", state.darkMode ? "#0f1115" : "#ffffff");
+        metaTheme.setAttribute("content", state.darkMode ? "#0f1412" : "#f2faf6");
       }
       btnToggleDark.textContent = state.darkMode ? "ON" : "OFF";
       btnToggleDark.classList.toggle("on", state.darkMode);
@@ -705,23 +862,44 @@
       }
     }
 
-    function closeGameStage() {
+    function closeGameStage(fromPopState = false) {
+      const isStageOpen = !hubStageView.classList.contains("hidden");
+      currentGameSrc = "";
       gameFrame.src = "about:blank";
       hubStageView.classList.add("hidden");
       hubListView.classList.remove("hidden");
+
+      if (!fromPopState && isStageOpen && history.state && history.state.hubGame) {
+        try {
+          history.back();
+        } catch {}
+      }
     }
 
     function openGameStage(game) {
+      currentGameSrc = game.src;
       hubListView.classList.add("hidden");
       hubStageView.classList.remove("hidden");
       stageGameTitle.textContent = game.name;
       gameFrame.src = game.src;
+
+      try {
+        history.pushState({ hubGame: game.id }, "");
+      } catch {}
+    }
+
+    function restartCurrentGame() {
+      if (!currentGameSrc || hubStageView.classList.contains("hidden")) return;
+      gameFrame.src = "about:blank";
+      window.requestAnimationFrame(() => {
+        gameFrame.src = currentGameSrc;
+      });
     }
 
     function switchTab(tabName) {
       activeTab = tabName;
       if (tabName !== "main") {
-        closeGameStage();
+        closeGameStage(true);
       }
 
       tabMain.classList.toggle("hidden", tabName !== "main");
@@ -732,7 +910,7 @@
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
 
-      if (tabName === "main") renderMainGrid();
+      if (tabName === "main") renderMainCategories();
       if (tabName === "records") renderRecordsTab();
     }
 
@@ -779,28 +957,35 @@
         logs: nextLogs
       };
       saveState();
-      if (activeTab === "main") renderMainGrid();
       if (activeTab === "records") renderRecordsTab();
     }
 
-    function renderMainGrid() {
-      gameGrid.innerHTML = GAMES.map((g) => {
-        const rec = state.records[g.id];
-        const metaText = rec && rec.plays > 0
-          ? `${rec.plays}회 플레이 · 최근 ${rec.lastText}`
-          : "기록 없음";
+    function renderMainCategories() {
+      categoryList.innerHTML = CATEGORY_ORDER.map((catName) => {
+        const items = GAMES.filter((g) => g.category === catName);
+        if (!items.length) return "";
         return `
-          <button type="button" class="game-card" data-game-id="${g.id}">
-            <div>
-              <div class="game-card-title">${g.name}</div>
-              <div class="game-card-desc">${g.desc}</div>
+          <section class="category-group">
+            <h2 class="category-title">${catName}</h2>
+            <div class="group-card">
+              ${items.map((g) => `
+                <button type="button" class="game-row" data-game-id="${g.id}">
+                  <div class="game-icon-box" style="background:${g.color};">
+                    ${g.icon}
+                  </div>
+                  <div class="game-info">
+                    <div class="game-title">${g.name}</div>
+                    <div class="game-desc">${g.desc}</div>
+                  </div>
+                  ${CHEVRON_SVG}
+                </button>
+              `).join("")}
             </div>
-            <div class="game-card-meta">${metaText}</div>
-          </button>
+          </section>
         `;
       }).join("");
 
-      gameGrid.querySelectorAll("[data-game-id]").forEach((btn) => {
+      categoryList.querySelectorAll("[data-game-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = GAMES.find((item) => item.id === btn.dataset.gameId);
           if (target) openGameStage(target);
@@ -849,9 +1034,14 @@
         return `
           <article class="record-card">
             <button type="button" class="record-trigger" data-record-game="${g.id}">
-              <div>
-                <div class="record-game-title">${g.name}</div>
-                <div class="record-summary">${summaryLine}</div>
+              <div class="record-left">
+                <div class="record-icon-sm" style="background:${g.color};">
+                  ${g.icon}
+                </div>
+                <div>
+                  <div class="record-game-title">${g.name}</div>
+                  <div class="record-summary">${summaryLine}</div>
+                </div>
               </div>
               <span class="record-badge">${isOpen ? "닫기" : "상세"}</span>
             </button>
@@ -899,7 +1089,7 @@
         };
         saveState();
         applyTheme();
-        renderMainGrid();
+        renderMainCategories();
         renderRecordsTab();
         setStatus("백업 데이터를 복원했습니다.");
       } catch {
@@ -911,7 +1101,14 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    btnBackToMain.addEventListener("click", closeGameStage);
+    btnBackToMain.addEventListener("click", () => closeGameStage(false));
+    btnRestartStage.addEventListener("click", restartCurrentGame);
+
+    window.addEventListener("popstate", () => {
+      if (!hubStageView.classList.contains("hidden")) {
+        closeGameStage(true);
+      }
+    });
 
     btnToggleDark.addEventListener("click", () => {
       state.darkMode = !state.darkMode;
@@ -919,9 +1116,7 @@
       applyTheme();
     });
 
-    btnExportBackup.addEventListener("click", () => {
-      exportBackupJson();
-    });
+    btnExportBackup.addEventListener("click", exportBackupJson);
 
     btnCopyBackup.addEventListener("click", async () => {
       const text = backupArea.value.trim() || exportBackupJson();
@@ -967,7 +1162,7 @@
       backupArea.value = "";
       saveState();
       applyTheme();
-      renderMainGrid();
+      renderMainCategories();
       renderRecordsTab();
       setStatus("모든 기록과 설정을 초기화했습니다.");
     });
@@ -980,10 +1175,10 @@
       }
     });
 
-    window.addEventListener("pagehide", closeGameStage);
+    window.addEventListener("pagehide", () => closeGameStage(true));
 
     applyTheme();
-    renderMainGrid();
+    renderMainCategories();
     renderRecordsTab();
 
     if ("serviceWorker" in navigator) {
