@@ -35,7 +35,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100dvh;
+      height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
@@ -43,7 +43,7 @@
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     button {
@@ -69,22 +69,13 @@
 
     .page {
       max-width: 520px;
-      min-height: 100dvh;
+      height: 100dvh;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      padding: calc(12px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 12px;
-    }
-
-    .top-desc {
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.45;
+      overflow: hidden;
     }
 
     .panel {
@@ -100,9 +91,9 @@
       font-weight: 700;
     }
 
-    .seg-grid-3 {
+    .seg-grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
@@ -130,46 +121,17 @@
       font-weight: 700;
     }
 
-    /* 상단 지표 */
-    .play-top {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-
-    .play-meta {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stat-box {
-      text-align: center;
-    }
-
-    .stat-k {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .stat-v {
-      font-size: 17px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
     /* 입력 및 보드 영역 */
     .board-stage {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 2px 0 6px;
     }
 
     .guess-box {
+      flex-shrink: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -196,11 +158,6 @@
       max-width: 280px;
     }
 
-    .slots-row.len-5 {
-      grid-template-columns: repeat(5, 1fr);
-      max-width: 340px;
-    }
-
     .digit-slot {
       aspect-ratio: 1 / 1.05;
       border-radius: var(--radius-sm);
@@ -211,10 +168,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .slots-row.len-5 .digit-slot {
-      font-size: 18px;
     }
 
     .digit-slot.filled {
@@ -232,8 +185,7 @@
 
     .history-list {
       flex: 1;
-      min-height: 120px;
-      max-height: 205px;
+      min-height: 0;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -273,13 +225,14 @@
     }
 
     .keypad-grid {
+      flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
 
     .key-btn {
-      min-height: 44px;
+      min-height: 46px;
       font-size: 16px;
       font-weight: 800;
       background: var(--bg);
@@ -299,6 +252,7 @@
     }
 
     .result-banner {
+      flex-shrink: 0;
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       background: var(--ok-soft);
@@ -307,18 +261,6 @@
       font-size: 13.5px;
       font-weight: 700;
       text-align: center;
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .action-btn {
-      min-height: 44px;
-      font-size: 13.5px;
-      font-weight: 700;
     }
   </style>
 </head>
@@ -330,12 +272,12 @@
     "use strict";
 
     /**
-     * 숫자야구 독립 모듈 (3~5자리, 기회 제한 없음, 시간 계측 없음)
+     * 숫자야구 독립 모듈 (3~4자리, 기회 제한 없음, 시간 계측 없음)
      * - 허브 결합 시 mountBullsAndCowsGame(rootEl, { onFinish }) 형태로 연결 가능
      */
     function mountBullsAndCowsGame(rootEl, hooks = {}) {
       let screen = "setup";      // "setup" | "play"
-      let digitsLen = 3;         // 3 | 4 | 5
+      let digitsLen = 3;         // 3 | 4
 
       let secret = [];
       let currentDigits = [];
@@ -372,12 +314,6 @@
         errorMsg = "";
         solved = false;
         screen = "play";
-        render();
-      };
-
-      const backToSetup = () => {
-        screen = "setup";
-        solved = false;
         render();
       };
 
@@ -436,12 +372,10 @@
 
       const renderSetup = () => {
         rootEl.innerHTML = `
-          <div class="top-desc">중복 없는 숫자를 추측해 위치와 숫자가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)을 얻습니다.</div>
-
           <section class="panel">
             <h1 class="panel-title">자릿수 선택</h1>
-            <div class="seg-grid-3">
-              ${[3, 4, 5].map((d) => `
+            <div class="seg-grid-2">
+              ${[3, 4].map((d) => `
                 <button
                   type="button"
                   class="seg-btn ${digitsLen === d ? "active" : ""}"
@@ -476,21 +410,6 @@
         };
 
         rootEl.innerHTML = `
-          <div class="top-desc">중복 없는 숫자를 추측해 위치와 숫자가 모두 맞으면 스트라이크(S), 숫자만 맞으면 볼(B)을 얻습니다.</div>
-
-          <section class="play-top">
-            <div class="play-meta">
-              <div class="stat-box">
-                <div class="stat-k">시도 횟수</div>
-                <div class="stat-v">${history.length}회</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-k">자릿수</div>
-                <div class="stat-v">${digitsLen}자리</div>
-              </div>
-            </div>
-          </section>
-
           <section class="board-stage">
             <div class="guess-box">
               <div class="slots-row len-${digitsLen}">
@@ -528,33 +447,22 @@
                 <button type="button" id="btnSubmitGuess" class="key-btn sub submit">확인</button>
               </div>
             `}
-
-            <div class="action-row">
-              <button type="button" id="btnPrevBaseball" class="action-btn">이전</button>
-              <button type="button" id="btnRestartBaseball" class="action-btn">다시시작</button>
-            </div>
           </section>
         `;
 
         if (!solved) {
           rootEl.querySelectorAll("[data-digit]").forEach((btn) => {
-            btn.addEventListener("pointerdown", (e) => {
-              e.preventDefault();
+            btn.addEventListener("click", () => {
               appendDigit(btn.dataset.digit);
             });
           });
-          rootEl.querySelector("#btnBackDigit").addEventListener("pointerdown", (e) => {
-            e.preventDefault();
+          rootEl.querySelector("#btnBackDigit").addEventListener("click", () => {
             deleteDigit();
           });
-          rootEl.querySelector("#btnSubmitGuess").addEventListener("pointerdown", (e) => {
-            e.preventDefault();
+          rootEl.querySelector("#btnSubmitGuess").addEventListener("click", () => {
             submitGuess();
           });
         }
-
-        rootEl.querySelector("#btnPrevBaseball").addEventListener("click", backToSetup);
-        rootEl.querySelector("#btnRestartBaseball").addEventListener("click", startGame);
       };
 
       const render = () => {
@@ -576,3 +484,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
